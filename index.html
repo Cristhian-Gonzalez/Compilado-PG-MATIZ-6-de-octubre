@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procedimientos Generales Matiz SAE</title>
+    <style>
+/* CSS va aquí */
+:root {
+    --color-primary: #A7D129; --color-primary-dark: #8DB600; --color-text: #212529; --color-text-light: #f8f9fa; --color-background: #f8f9fa; --color-surface: #ffffff; --color-border: #ced4da; 
+    --color-header-dark-bg: #343a40; /* Nivel 1 */
+    --color-header-dark-bg-l2: #495057; /* Nivel 2 */
+    --color-header-dark-bg-l3: #6c757d; /* Nivel 3+ */
+    --color-header-dark-hover: #212529; 
+    --color-cell-highlight-bg: #e9ecef; --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --border-radius: 8px; --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+body { font-family: var(--font-family); line-height: 1.6; color: var(--color-text); background-color: var(--color-background); margin: 0; padding: 0; }
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.main-header { background-color: var(--color-surface); padding: 15px 30px; border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 1000; box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+.logo { font-size: 1.8em; font-weight: bold; color: var(--color-primary-dark); }
+.doc-info { font-size: 0.9em; color: #6c757d; text-align: right; }
+.controls { background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(5px); padding: 20px; border-radius: var(--border-radius); margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.control-group { display: flex; flex-direction: column; gap: 10px; }
+.control-group label { font-weight: 600; }
+.control-group select, .control-group input { width: 100%; padding: 10px 15px; border: 1px solid var(--color-border); border-radius: var(--border-radius); font-size: 1em; }
+.content-section { background-color: var(--color-surface); border-radius: var(--border-radius); padding: 25px; margin-top: 25px; box-shadow: var(--shadow); }
+h2 { color: var(--color-primary-dark); border-bottom: 2px solid var(--color-primary); padding-bottom: 10px; margin-top: 0; display: flex; align-items: center; gap: 10px; }
+.custom-table, .steps-table { width: 100%; border-collapse: collapse; }
+.custom-table th, .steps-table thead th { background-color: var(--color-primary); color: var(--color-text); font-weight: 600; border: 1px solid var(--color-border); padding: 12px; text-align: left; }
+.custom-table td, .steps-table td { border: 1px solid var(--color-border); padding: 12px; text-align: left; vertical-align: top; }
+.steps-table td p:not(:last-child) { margin-bottom: 0.75em; }
+.accordion { border: 1px solid var(--color-border); border-radius: var(--border-radius); margin-bottom: 15px; }
+.accordion-header { background-color: var(--color-header-dark-bg); color: var(--color-text-light); padding: 9px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background-color 0.2s ease; width: 100%; border: none; text-align: left; }
+.accordion-header:hover { background-color: var(--color-header-dark-hover); }
+.accordion .accordion .accordion-header { background-color: var(--color-header-dark-bg-l2); }
+.accordion .accordion .accordion .accordion-header { background-color: var(--color-header-dark-bg-l3); }
+.accordion-header h3 { margin: 0; font-size: 1.1em; }
+.accordion-header .icon { font-size: 1.4em; font-weight: bold; transition: transform 0.3s ease; }
+.accordion.active > .accordion-header .icon { transform: rotate(180deg); }
+.accordion-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease-in-out; }
+.accordion.active > .accordion-content { grid-template-rows: 1fr; }
+.accordion-content-inner { overflow: hidden; }
+.accordion.active .accordion-content-inner > * { padding: 20px; }
+.approval-section { display: flex; justify-content: space-around; text-align: center; margin-top: 20px; }
+.approval-block { border-top: 1px solid #6c757d; padding-top: 10px; width: 30%; }
+.main-footer { text-align: center; padding: 25px; margin-top: 30px; font-size: 0.9em; color: #6c757d; border-top: 1px solid var(--color-border); }
+mark { background-color: #FFD700; padding: 2px; border-radius: 3px; }
+.floating-buttons-container { position: fixed; bottom: 20px; right: 20px; z-index: 1001; display: flex; flex-direction: column; gap: 10px; }
+.floating-btn { background-color: var(--color-primary-dark); color: var(--color-text-light); border: none; border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow); transition: all 0.3s ease; }
+.floating-btn:hover { background-color: var(--color-header-dark-hover); transform: scale(1.1); }
+@media (max-width: 768px) {
+    .main-header { flex-direction: column; text-align: center; }
+    .doc-info { text-align: center; }
+    .controls { grid-template-columns: 1fr; }
+    .steps-table thead, .custom-table thead { display: none; }
+    .steps-table tr, .custom-table tr { display: block; border: 1px solid var(--color-border); margin-bottom: 15px; }
+    .steps-table td, .custom-table td { display: flex; align-items: flex-start; justify-content: flex-start; border: none; border-bottom: 1px solid #f0f0f0; padding: 10px; width: auto !important; }
+    .steps-table td::before, .custom-table td::before { content: attr(data-label); font-weight: bold; margin-right: 15px; flex-shrink: 0; width: 35%; }
+}
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo">MATIZ</div>
+        <div class="doc-info">
+            <strong>PROCEDIMIENTO: CONSOLIDADO DE DOCUMENTOS OPERACIONALES</strong><br>
+            CÓDIGO: Múltiple | Revisión: Consolidada
+        </div>
+    </header>
+    <div class="container">
+        <div class="controls">
+            <div class="control-group">
+                <label for="filter-responsable">Filtrar por Responsable</label>
+                <select id="filter-responsable"><option value="todos">-- Todos --</option></select>
+            </div>
+            <div class="control-group">
+                <label for="filter-registro">Filtrar por Registro</label>
+                <select id="filter-registro"><option value="todos">-- Todos --</option></select>
+            </div>
+            <div class="control-group" style="grid-column: 1 / -1;">
+                <label for="search-input">Búsqueda Interactiva</label>
+                <input type="text" id="search-input" list="search-suggestions" placeholder="Escriba para buscar...">
+                <datalist id="search-suggestions"></datalist>
+            </div>
+        </div>
+        <section id="objetivo" class="content-section"><h2><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>ÍNDICE DE PROCEDIMIENTOS</h2><p>Este documento contiene la consolidación de los pasos de **10 Procedimientos Operacionales** de Matiz SAE, organizados en un único menú de navegación interactivo.</p></section>
+        <section id="alcance" class="content-section"><h2><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>CAMPO DE APLICACIÓN</h2><table class="custom-table">
+            <thead>
+                <tr><th>PROCEDIMIENTO</th><th>CÓDIGO</th><th>REVISIÓN</th><th>FECHA</th></tr>
+            </thead>
+            <tbody>
+                <tr><td data-label="PROCEDIMIENTO">Créditos</td><td data-label="CÓDIGO">PG-CC-01</td><td data-label="REVISIÓN">00</td><td data-label="FECHA">01/09/2015</td></tr>
+                <tr><td data-label="PROCEDIMIENTO">Cobranzas</td><td data-label="CÓDIGO">PG-CC-02</td><td data-label="REVISIÓN">00</td><td data-label="FECHA">01/09/2015</td></tr>
+                <tr><td data-label="PROCEDIMIENTO">Manejo de Caja Chica</td><td data-label="CÓDIGO">PG-FI-04</td><td data-label="REVISIÓN">00</td><td data-label="FECHA">13/06/2016</td></tr>
+                <tr><td data-label="PROCEDIMIENTO">Viáticos</td><td data-label="CÓDIGO">PG-FI-05</td><td data-label="REVISIÓN">00</td><td data-label="FECHA">13/06/2016</td></tr>
+                <tr><td data-label="PROCEDIMIENTO">Pagos</td><td data-label="CÓDIGO">PG-FI-02</td><td data-label="REVISIÓN">00</td><td data-label="FECHA">13/06/2016</td></tr>
+                <tr><td data-label="PROCEDIMIENTO">Compras para la Venta</td><td data-label="CÓDIGO">PG-CM-04</td><td data-label="REVISIÓN">00</td><td data-label="FECHA">28/08/2020</td></tr>
+                <tr><td data-label="PROCEDIMIENTO">Venta de Insumos</td><td data-label="CÓDIGO">PG-CO-02</td><td data-label="REVISIÓN">01</td><td data-label="FECHA">26-09-2025</td></tr>
+                <tr><td data-label="PROCEDIMIENTO">Venta de Equipos</td><td data-label="CÓDIGO">PG-CO-03</td><td data-label="REVISIÓN">01</td><td data-label="FECHA">26-09-2025</td></tr>
+                <tr><td data-label="PROCEDIMIENTO">Mantenimiento de Datos de Clientes</td><td data-label="CÓDIGO">PG-CO-04</td><td data-label="REVISIÓN">00</td><td data-label="FECHA">26-09-2026</td></tr>
+                <tr><td data-label="PROCEDIMIENTO">Gestión de Clientes</td><td data-label="CÓDIGO">PG-CO-01</td><td data-label="REVISIÓN">00</td><td data-label="FECHA">10/06/2019</td></tr>
+            </tbody>
+        </table></section>
+        <section id="desarrollo" class="content-section"><h2><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>DETALLE DE DESARROLLO (10 PROCEDIMIENTOS)</h2><div id="steps-container"></div></section>
+        <section id="registros" class="content-section"><h2><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>GESTION DE REGISTROS (Resumen)</h2><table class="custom-table">
+            <thead>
+                <tr><th>Documento</th><th>Responsable Principal</th><th>Disposición Típica</th></tr>
+            </thead>
+            <tbody>
+                <tr><td data-label="Documento">Solicitud de crédito / Autorización de firmas</td><td data-label="Responsable Principal">Créditos y Cobranzas / Asesor Comercial</td><td data-label="Disposición Típica">5 Años / Legajo del Cliente</td></tr>
+                <tr><td data-label="Documento">Orden de pago / Factura / Cheque / Swift bancario</td><td data-label="Responsable Principal">Dpto de Contabilidad / Tesorería</td><td data-label="Disposición Típica">5 Años / Archivo Muerto</td></tr>
+                <tr><td data-label="Documento">Planilla de rendición de viáticos / caja chica</td><td data-label="Responsable Principal">Contabilidad / Encargado Administrativo</td><td data-label="Disposición Típica">3-5 Años / Archivo Muerto</td></tr>
+                <tr><td data-label="Documento">Legajo de la importación / Despacho</td><td data-label="Responsable Principal">Contabilidad / Asistente de Importaciones</td><td data-label="Disposición Típica">3-5 Años / Archivo Muerto</td></tr>
+                <tr><td data-label="Documento">Pedido / Boleta de Levante</td><td data-label="Responsable Principal">Encargado de Depósito</td><td data-label="Disposición Típica">3 Años / Archivo Muerto</td></tr>
+            </tbody>
+        </table></section>
+        <section id="aprobaciones" class="content-section"><h2><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>APROBACIONES</h2><div class="approval-section">
+            <div class="approval-block">Consolidación efectuada por: Gemini (GPI v9.6)</div>
+        </div></section>
+    </div>
+    <footer class="main-footer"><p>Documento Generado por Consolidación de Procedimientos de Matiz SAE.</p></footer>
+
+    <div class="floating-buttons-container">
+        <button id="btn-close-all" class="floating-btn" title="Cerrar todos los acordeones" style="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 15-6 6m6-6-6-6m6 6 6-6m-6 6 6 6M9 9l-6 6m6-6L3 3m6 6 6-6m-6 6 6 6"/></svg>
+        </button>
+        <button id="btn-scroll-top" class="floating-btn" title="Volver arriba" style="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+    </div>
+
+    <script>
+// JavaScript va aquí
+document.addEventListener('DOMContentLoaded', () => {
+    // FASE 1: TRANSFORMACIÓN DE DATOS
+    /* INICIO DE BLOQUE A REEMPLAZAR */
+    const stepsData = [
+  // 1. PG-CC-01 Créditos
+  {
+    "id": "PG-CC-01",
+    "title": "Créditos (Rev 00 - 01/09/2015)",
+    "subAccordions": [
+      {
+        "id": "1",
+        "title": "SOLICITUD DE APERTURA O AMPLIACIÓN DE LÍNEA DE CRÉDITO O REFINANCIACIÓN DE DEUDA",
+        "subAccordions": [
+          {
+            "id": "1.1",
+            "title": "LLENADO DE SOLICITUD DE CREDITO",
+            "items": [
+              {
+                "id": "1.1.1",
+                "actividad": "Apertura o ampliación de línea de crédito:\nEl Asesor de Venta completa la Solicitud de Crédito con los\ndatos proveídos por el cliente y adjunta la documentación\nnecesaria\nRemite al Dpto de Créditos y Cobranzas para el análisis de\nla misma\nRefinanciación de deuda:\nEl Auxiliar de Créditos y Cobranzas completa la Solicitud de\nCrédito con los datos proveídos por el cliente y adjunta la\ndocumentación necesaria\nUna vez finalizado, pasa directamente a 1.3.1\nNOTA: La documentación que debe acompañar la solicitud\nde crédito según el tipo de cliente está detallada en TB-CC-\n01 Documentación requerida para análisis de créditos\nNOTA: Si la operación incluye canje, ver IT-FI-02 Instructivo\nde Canje",
+                "responsable": "Asesor de Ventas / Auxiliar de Créditos y Cobranzas",
+                "registro": "Solicitud de crédito"
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "title": "RECEPCIÓN Y VERIFICACIÓN DE SOLICITUD DE CRÉDITO",
+            "items": [
+              {
+                "id": "1.2.1",
+                "actividad": "Recibe y verifica la Solicitud de Crédito, con los documentos\nadjuntos, firma en los campos correspondientes\nSi esta no cuenta con la documentación requerida, lo\ndevuelve para su regularización\nSi está en condiciones, continua el proceso",
+                "responsable": "Jefe de Créditos y Cobranzas / Auxiliar de Créditos y Cobranzas",
+                "registro": "Solicitud de crédito"
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "title": "ANÁLISIS DE SOLICITUD DE CRÉDITO",
+            "subAccordions": [
+              {
+                "id": "1.3.1",
+                "title": "AVERIGUACIONES",
+                "items": [
+                  {
+                    "id": "1.3.1.1",
+                    "actividad": "Solicita las averiguaciones necesarias al Auxiliar de Créditos\ny Cobranzas o las recaba el mismo, llenando los campos\nhabilitados en la Solicitud de crédito para cada caso\nNOTA: Para clientes que ya cuentan con historial de\noperaciones con Matiz SAE, se debe incluir un reporte del\nsistema informático con el movimiento de compras y/o pagos\nde los últimos 6 meses",
+                    "responsable": "Jefe de Créditos y Cobranzas",
+                    "registro": "Solicitud de crédito / Correo electrónico"
+                  }
+                ]
+              },
+              {
+                "id": "1.3.2",
+                "title": "ANÁLISIS",
+                "items": [
+                  {
+                    "id": "1.3.2.1",
+                    "actividad": "Una vez completada la información, analiza por cada\nsolicitud, mínimamente los siguientes puntos:\nCapacidad de pago actual y futura (proyección,\ncontratos ya firmados para la realización de trabajos,\npromedios de IVA, movimientos bancarios)\nComportamiento de pago con Matiz SAE u otras\nentidades\nGarantías presentadas\nRespaldo patrimonial del solicitante o codeudores\nEstabilidad en el domicilio (cruzando datos proveídos\npor el solicitante y referencias personales)\nReferencias comerciales y personales\nOtros\nIncluyendo un resumen de cada caso en los campos\nhabilitados en la Solicitud de crédito\nNOTA: Si se considera durante el análisis que la información\nobtenida es insuficiente, se comunica al Asesor de Ventas\nvía correo electrónico para ampliar las mismas en el menor\nplazo posible\nNOTA: Para refinanciaciones, se debe incluir el cálculo de\nintereses correspondiente",
+                    "responsable": "Jefe de Créditos y Cobranzas",
+                    "registro": "Solicitud de crédito"
+                  }
+                ]
+              },
+              {
+                "id": "1.3.3",
+                "title": "DECISIÓN",
+                "items": [
+                  {
+                    "id": "1.3.3.1",
+                    "actividad": "Dependiendo de los montos solicitados, puede consultar al\nGerente General antes de tomar la decisión, facilitando toda\nla información obtenida, pudiendo aprobar o negar la\nSolicitud de crédito, dejando constancia de la decisión en el\ncampo habilitado, incluyendo comentarios o\nrecomendaciones\nEn caso de no aprobarse la solicitud inicial, podrá plantear\nopciones de créditos viables al cliente",
+                    "responsable": "Jefe de Créditos y Cobranzas",
+                    "registro": "Solicitud de crédito"
+                  }
+                ]
+              },
+              {
+                "id": "1.3.4",
+                "title": "RESULTADO",
+                "items": [
+                  {
+                    "id": "1.3.4.1",
+                    "actividad": "Apertura o ampliación de línea de crédito:\nInforma del resultado vía correo electrónico al Asesor de\nVentas, al Asistente Comercial y al Gerente Comercial con\nlos detalles correspondientes. Ver PG-CM-01 Procedimiento\nGeneral de Ventas\nSi fue aprobado, habilita en el sistema informático la línea de\ncrédito\nRefinanciación de deuda:\nInforma del resultado al cliente\nSi la operación fue aprobada, confecciona el Contrato de\nRefinanciación y demás documentos necesarios con los\nmontos estipulados en la propuesta y los hace firmar, al\ncliente y al Gerente General\nDe ser necesario, emite recibo y una vez devuelta la\ndocumentación firmada y/o los valores, las verifica y;\nEntrega una copia del contrato al cliente\nRinde los valores en Caja",
+                    "responsable": "Jefe de Créditos y Cobranzas",
+                    "registro": "Correo electrónico / Sistema informático / Contrato de Refinanciació n/Pagarés/ Recibo"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1.4",
+            "title": "ARCHIVO",
+            "items": [
+              {
+                "id": "1.4.1",
+                "actividad": "Archiva la documentación en el legajo del cliente",
+                "responsable": "Auxiliar de Créditos y Cobranzas",
+                "registro": "No aplica"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  // 2. PG-CC-02 Cobranzas
+  {
+    "id": "PG-CC-02",
+    "title": "Cobranzas (Rev 00 - 01/09/2015)",
+    "subAccordions": [
+      {
+        "id": "1",
+        "title": "CARTERA NORMAL Y CUENTAS CON ATRASOS",
+        "items": [
+          {
+            "id": "1.1",
+            "actividad": "Semanalmente, emite un reporte a partir del sistema\ninformático de los comprobantes vencidos y a vencer en ese\nperíodo a través del sistema informático Cuentas a Cobrar\n→ Gestión de Cobranzas\nAdicionalmente, se agregan al listado, los clientes con\ncheques rechazados\nRealiza copias y las distribuye para la realización de\nllamadas o el envío de recordatorios con los auxiliares",
+            "responsable": "Jefe de Créditos y Cobranzas",
+            "registro": "No aplica"
+          },
+          {
+            "id": "1.2",
+            "actividad": "Envío de recordatorios:\nSegún la necesidad, se envían recordatorios de cuentas\nvencidas o a vencer a los clientes por SMS o correo\nelectrónico a través del sistema informático\nPara tal efecto, se deben mantener actualizados los registros\nde número de teléfono y dirección de correo electrónico en\nlas fichas del sistema habilitadas\nRealización de llamadas:\nSe realizan las llamadas antes o a la fecha de vencimiento\nde las cuentas, siguiendo la siguiente secuencia:\nSaludo y presentación\nIdentificación del responsable de pagos o titular de la\ndeuda\nDescripción de la deuda y vencimientos\nAdicionalmente, para cuentas con atrasos;\nImplicación del cliente: averiguar el motivo del\nimpago o por el cual no reconoce la deuda,\ndependiendo del caso, para realizar el\nseguimiento correspondiente e informar a los\ndepartamentos involucrados u obtener los\nrespaldos necesarios\nSeguir las acciones contempladas en TB-CC-02\nSeguimiento de cuentas con atrasos\nSe registra el resultado en el módulo Cuentas a Cobrar\n→ Gestión de Cobranzas\nDe obtenerse acuerdo de pago, dispone de la\ndocumentación necesaria y procede según PG-FI-01\nRecaudaciones\nRegistra en PL-CC-04 Informe Diario de Cobranzas\nNOTA: Para el cobro de cuentas con atrasos, se deben\nincluir los intereses\nNOTA: El cobro puede realizarse a través del Dpto. de\nLogística o sucursales, para lo cual, se coordina y facilita la\ndocumentación o información necesaria y se realiza el\nseguimiento correspondiente\nNOTA: Los pedidos de prórrogas u otros planteamientos de\npagos que superen los rangos establecidos en TB-CC-02\nSeguimiento de cuentas con atrasos deberán ser aprobados\npor la Gerencia de Administración y Finanzas y/o Gerencia\nGeneral\nNOTA: Para las propuestas de canje, ver IT-FI-01 Instructivo\nde Canje\nNOTA: Para refinanciaciones de deudas, ver PG-CC-01\nProcedimiento General de Créditos",
+            "responsable": "Jefe de Créditos y Cobranzas / Auxiliar de Créditos y Cobranzas",
+            "registro": "Sistema informático / Correo electrónico / Ver TB-CC-02 Seguimiento de cuentas con atrasos / Informe Diario de Cobranzas"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "title": "CUENTAS TERCERIZADAS PARA EL COBRO",
+        "subAccordions": [
+          {
+            "id": "2.1",
+            "title": "SEGUIMIENTO DE",
+            "items": [
+              {
+                "id": "2.1",
+                "actividad": "Quincenalmente, deberá solicitar informes a las empresas\ncontratadas sobre el estado de las cuentas entregadas a las\nmismas para el cobro, por escrito o vía correo electrónico, y\nregistrarlas en la PL-CC-03 Seguimiento de cuentas\ntercerizadas\nAl finalizarse el cobro a través de estas empresas, antes del\npago de las respectivas comisiones, se deberá corroborar los\ninformes de actividades con lo registrado en esta planilla",
+                "responsable": "Jefe de Créditos y Cobranzas",
+                "registro": "Seguimiento de cuentas tercerizadas"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "title": "EMISIÓN DE INFORMES",
+        "items": [
+          {
+            "id": "3.1",
+            "actividad": "Diariamente, al cierre de la jornada, remite el Informe Diario\nde Cobranzas a la Gerencia Administrativa Financiera y\nGerencia General\nAl cierre del mes, emite un resumen para la Gerencia\nAdministrativa Financiera y Gerencia General con los\nsiguientes puntos:\nCuentas regularizadas\nCuentas pendientes de regularización, con\nrecomendaciones y acciones a aplicar en el\nsiguiente período\nSeguimiento de cuentas tercerizadas",
+            "responsable": "Jefe de Créditos y Cobranzas",
+            "registro": "Informe Diario de Cobranzas / Correo electrónico"
+          }
+        ]
+      }
+    ]
+  },
+  // 3. PG-FI-04 Manejo de caja chica
+  {
+    "id": "PG-FI-04",
+    "title": "Manejo de caja chica (Rev 00 - 13/06/2016)",
+    "subAccordions": [
+      {
+        "id": "1",
+        "title": "MANEJO DE CAJA CHICA",
+        "subAccordions": [
+          {
+            "id": "1.1",
+            "title": "MONTOS Y AUTORIZACIONES",
+            "items": [
+              {
+                "id": "1.1.1",
+                "actividad": "Según TB-FI-02 Asignaciones de cajas",
+                "responsable": "Encargado Administrativo",
+                "registro": "No aplica"
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "title": "SALDO MINIMO",
+            "items": [
+              {
+                "id": "1.2.1",
+                "actividad": "Cuando el monto disponible de la caja chica sea igual o\nmenor al 40% del total asignado, solicita la reposición, vía\ncorreo electrónico al Jefe de Tesorería, con copia a la\nGerencia Administrativa Financiera\nAntes de solicitar la reposición, debe realizar la rendición de\nlos comprobantes (Ver punto 2.3 del procedimiento)\nNOTA: El monto de la reposición será hasta completar el\nmonto asignado a caja chica.\nEjemplo: Si el monto asignado a la caja chica es de Gs\n1.000.000 y al cargar los comprobantes de gastos, el saldo\nes menor o igual a Gs 400.000 (40% de la caja chica) se\ndebe solicitar la reposición. El monto de la reposición, será\nhasta completar el monto asignado a la caja chica, Gs\n600.000\nMonto de reposición: Gs 600.000 + Saldo de caja chica: Gs\n400.000 = Total de caja chica: Gs 1.000.000\nNOTA: Se menciona Encargado Administrativo, siendo este\nel responsable o auxiliar de área asignado a la caja chica",
+                "responsable": "Encargado Administrativo",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "1.2.2",
+                "actividad": "Procesa el pedido según el PG-FI-02 Procedimiento de\nPagos",
+                "responsable": "Jefe de Tesorería",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.2.3",
+                "actividad": "Recibe la reposición, verifica, firma el recibo correspondiente\ne ingresa los valores a la caja chica\nRemite el recibo al Jefe de Tesorería",
+                "responsable": "Encargado Administrativo",
+                "registro": "No aplica"
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "title": "RETIRO DE VALORES",
+            "items": [
+              {
+                "id": "1.3.1",
+                "actividad": "Los retiros de valores no deben superar el monto máximo de\ncompras por caja chica, ver Campo de Aplicación del\nprocedimiento\nAnte la solicitud de valores, registra el retiro a través de un\nvale o en la Planilla de retiro provisorio de valores con el\nmotivo declarado, haciendo firmar en el campo habilitado al\nsolicitante, debiendo, posteriormente hacer el seguimiento a\nlos valores\nNOTA: Sucursal Abasto, para el retiro de valores, se debe\nemitir un vale en base al presupuesto estimado del gasto\npresentado por el solicitante\nNOTA: Se menciona Encargado Administrativo, siendo este\nel responsable o auxiliar de área asignado al caja chica\nNOTA: En Departamento Técnico, de ser posible, las\ncompras deben realizarse de los proveedores incluidos en el\nListado de Proveedores Críticos Locales. De realizarse la\ncompra de otros proveedores, se debe incluir al nuevo\nproveedor en el listado mencionado, para ello informa al Jefe\nde Compras para la actualización",
+                "responsable": "Encargado Administrativo",
+                "registro": "Planilla de retiro provisorio de valores"
+              },
+              {
+                "id": "1.3.2",
+                "actividad": "Firma en el campo habilitado como constancia del retiro de\nlos valores\nDe utilizar los valores, entrega el comprobante al Encargado\nAdministrativo, de lo contrario, devuelve el monto retirado",
+                "responsable": "Colaborador",
+                "registro": "Planilla de retiro provisorio de valores"
+              },
+              {
+                "id": "1.3.3",
+                "actividad": "NOTA: Para rendición de pasajes, confecciona una nota con\nel detalle de los viajes realizados, incluyendo el motivo,\ndestino y adjunta los boletos correspondientes\nActualiza la Planilla de retiro provisorio de valores según sea\nel caso o devuelve el vale al colaborador\nSi los valores fueron utilizados, verifica el comprobante,\nsegún IT-CO-02 Comprobantes de compras, y procede según\nel punto 2, de lo contrario, reingresa el valor a la caja chica\nNOTA: El registro de los comprobantes de gastos debe ser\nrealizado diariamente",
+                "responsable": "Encargado Administrativo",
+                "registro": "Planilla de retiro provisorio de valores / Factura"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "title": "COMPRAS POR CAJA CHICA",
+        "subAccordions": [
+          {
+            "id": "2.1",
+            "title": "ACTIVO FIJO Y REPUESTOS",
+            "items": [
+              {
+                "id": "2.1.1",
+                "actividad": "Confirmada la compra a través del comprobante, entrega el\ncomprobante al Jefe o responsable de área para la firma en\nel dorso como comprobante de la autorización\nNOTA: Se menciona Encargado Administrativo, siendo este\nel responsable o auxiliar de área asignado a la caja chica",
+                "responsable": "Encargado Administrativo",
+                "registro": "Factura"
+              },
+              {
+                "id": "2.1.2",
+                "actividad": "Verifica la compra y si corresponde, firma al dorso del\ncomprobante",
+                "responsable": "Jefe o responsable de área",
+                "registro": "Factura"
+              },
+              {
+                "id": "2.1.3",
+                "actividad": "Obtenida la autorización, realiza la carga y el movimiento de\ncaja correspondiente en el sistema informático. De ser\nnecesario, solicita el código para el ingreso del artículo al\nJefe de Logística\nSella la factura con el sello \"PAGADO CON CAJA CHICA\"\nNOTA: Para compras del Departamento Técnico, realiza una\ncopia del comprobante, hacer firmar al Jefe Técnico, archiva\nla copia en el legajo correspondiente y procede según PG-\nDT-05 Control de Stock Dpto Técnico",
+                "responsable": "Encargado Administrativo",
+                "registro": "Sistema informático / Factura"
+              }
+            ]
+          },
+          {
+            "id": "2.2",
+            "title": "SERVICIOS: Reparaciones, servicios de encomienda, pago de pasajes o combustible para móviles en sucursales del interior",
+            "items": [
+              {
+                "id": "2.2.1",
+                "actividad": "Confirmada la realización del servicio, a través del\ncomprobante, entrega al Jefe o responsable de área para la\nfirma en el dorso como comprobante de la autorización\nNOTA: Para pasajes, se puede unificar las rendiciones del\ndía a través de una planilla con los detalles correspondientes\nNOTA: Se menciona Encargado Administrativo, siendo este\nel responsable o auxiliar de área asignado a la caja chica",
+                "responsable": "Encargado Administrativo",
+                "registro": "Factura"
+              },
+              {
+                "id": "2.2.2",
+                "actividad": "Verifica el comprobante y si corresponde, firma al dorso de la\nmisma",
+                "responsable": "Jefe o responsable de área / Encargado de Sucursal",
+                "registro": "Factura"
+              },
+              {
+                "id": "2.2.3",
+                "actividad": "Obtenida la autorización, realiza la carga y el movimiento de\ncaja correspondiente en el sistema informático\nSella la factura con el sello \"PAGADO CON CAJA CHICA\"\nNOTA: Para compras del Departamento Técnico, se debe\nrealizar una copia del comprobante, hacer firmar al Jefe\nTécnico y archiva la copia en el legajo correspondiente",
+                "responsable": "Encargado Administrativo",
+                "registro": "Sistema informático / Factura"
+              }
+            ]
+          },
+          {
+            "id": "2.3",
+            "title": "RENDICION DE COMPROBANTES",
+            "items": [
+              {
+                "id": "2.3.1",
+                "actividad": "Semanalmente, emite el detalle de la utilización de la caja\nchica a través del sistema informático en 2 copias o antes de\nsolicitar la reposición del saldo\nRegistra en el informe el monto disponible y el monto de los\npendientes, la suma de ambos debe coincidir con el monto\ndel informe\nAdjunta los comprobantes y remite al Asistente de Compras\nLocales",
+                "responsable": "Encargado Administrativo",
+                "registro": "Sistema informático / Planilla de rendición de caja chica"
+              },
+              {
+                "id": "2.3.2",
+                "actividad": "Recibe la planilla y los comprobantes, verifica los conceptos\nde las compras, firma al dorso de los comprobantes como\nconstancia de la verificación y remite al Asistente de\nTesorería",
+                "responsable": "Asistente de Compras Locales",
+                "registro": "Planilla de rendición de caja chica / Factura"
+              },
+              {
+                "id": "2.3.3",
+                "actividad": "Remite el acuse de la Planilla de rendición de caja chica al\nEncargado Administrativo\nNOTA: De detectarse irregularidades, informa al Jefe de\nCompras y al Jefe o responsable de área o Encargado de\nSucursal\nVerifica y firma la Planilla de rendición de caja chica y los\ncomprobantes\nFinalizado, remite al Departamento de Contabilidad la planilla\ny los comprobantes para su archivo",
+                "responsable": "Asistente de Tesorería",
+                "registro": "Factura / Planilla de rendición de caja chica"
+              },
+              {
+                "id": "2.3.4",
+                "actividad": "Archiva el acuse de la Rendición de caja chica",
+                "responsable": "Encargado Administrativo",
+                "registro": "Planilla de rendición de caja chica"
+              },
+              {
+                "id": "2.3.5",
+                "actividad": "Archiva la Planilla de rendición de caja chica y los\ncomprobantes",
+                "responsable": "Auxiliar Contable",
+                "registro": "No aplica"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  // 4. PG-FI-05 Viáticos
+  {
+    "id": "PG-FI-05",
+    "title": "Viáticos (Rev 00 - 13/06/2016)",
+    "subAccordions": [
+      {
+        "id": "1",
+        "title": "VIÁTICOS",
+        "subAccordions": [
+          {
+            "id": "1.1",
+            "title": "SOLICITUD DE VIÁTICOS",
+            "items": [
+              {
+                "id": "1.1.1",
+                "actividad": "Según necesidad, realiza la solicitud de viáticos, vía correo\nelectrónico, al Jefe de Tesorería, con el siguiente formato:\nSOLICITUD DE VIÁTICOS\nDEPARTAMENTO\nCOLABORADOR\nMONTO SOLICITADO\nGS\nMOTIVO DEL VIAJE\nDescriba el plan de\ntrabajo\nFECHA DEL VIAJE\nDURACION DEL VIAJE\nNOTA: Se menciona Encargado Administrativo, siendo este\nel responsable o auxiliar de área asignado",
+                "responsable": "Encargado Administrativo",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "1.1.2",
+                "actividad": "NOTA: De haber pendientes viáticos a rendir, no se podrán\nprocesar otras solicitudes hasta la rendición\nRecibe la solicitud y la remite al Gerente Administrativo\nFinanciero para su autorización, según PG-FI-02\nProcedimiento de Pagos\nObtenido el pago, informa al Encargado Administrativo",
+                "responsable": "Jefe de Tesorería",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "1.1.3",
+                "actividad": "Retira los valores y entrega al colaborador asignado para el\nviaje\nNOTA: Se menciona Encargado Administrativo, siendo este\nel responsable o auxiliar de área asignado",
+                "responsable": "Encargado Administrativo",
+                "registro": "No aplica"
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "title": "CONSIDERACIONES",
+            "items": [
+              {
+                "id": "1.2.1",
+                "actividad": "UTILIZACIÓN\nEl monto entregado como viático puede ser utilizado para el\npago de consumiciones, hospedaje, servicios de traslado\n(pasajes o taxi) u otros gastos que puedan generarse durante\nel viaje, debidamente documentados\nNOTA: Para el Departamento Técnico, no aplica para el pago\nde consumiciones, el monto estipulado para ello es de Gs\n50.000/día que es declarado como gasto sin factura\nNOTA: Ver IT-CO-02 Comprobantes de compras",
+                "responsable": "Colaborador",
+                "registro": "No aplica"
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "title": "RENDICIÓN DE VIÁTICOS",
+            "items": [
+              {
+                "id": "1.3.1",
+                "actividad": "Dentro de las 48 horas hábiles posteriores a la finalización\ndel viaje, realiza la rendición a través de la Planilla de\nrendición de viáticos, cargando los datos solicitados y\nentregando los respectivos comprobantes y/o valores\nsobrantes al Encargado Administrativo\nNOTA: De haber varios viáticos a rendir, realiza una planilla\npara cada caso",
+                "responsable": "Colaborador",
+                "registro": "Planilla de rendición de viáticos / Comprobantes"
+              },
+              {
+                "id": "1.3.2",
+                "actividad": "Recibe la Planilla de rendición de viáticos, comprobantes y/o\nvalores, y verifica, los comprobantes (Ver punto 1.3\nConsideraciones) y la planilla, que estén debidamente\nllenados los campos y los montos declarados\nPara los gastos sin factura, deberá confeccionar un recibo\ncomún por fecha de gasto, con todos los detalles: fecha,\nmonto y concepto, y hacer firmar al colaborador que utilizó el\nviático\nRealiza la carga de los comprobantes en el sistema\ninformático y hace firmar al Jefe de Área al dorso\nNOTA: Se menciona Encargado Administrativo, siendo este\nel responsable o auxiliar de área asignado\nRealiza una copia de la planilla de rendición para archivo y\nremite el original con los comprobantes y/o valores al\nAsistente de Tesorería",
+                "responsable": "Encargado Administrativo",
+                "registro": "Planilla de rendición de viáticos / Comprobantes"
+              },
+              {
+                "id": "1.3.3",
+                "actividad": "Procede según PG-FI-02 Pagos",
+                "responsable": "Asistente de Tesorería",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.3.4",
+                "actividad": "Archiva el recibo junto con la copia de la Planilla de rendición\nde viáticos como acuse",
+                "responsable": "Encargado Administrativo",
+                "registro": "No aplica"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  // 5. PG-FI-02 Pagos
+  {
+    "id": "PG-FI-02",
+    "title": "Pagos (Rev 00 - 13/06/2016)",
+    "subAccordions": [
+      {
+        "id": "1",
+        "title": "AUTORIZACIÓN FINANCIERA ANÁLISIS Y APROBACIÓN",
+        "items": [
+          {
+            "id": "1.1.1",
+            "actividad": "Remite la solicitud de autorización financiera al Gerente\nAdministrativo Financiero, vía correo electrónico\nNOTA: Para compras, se debe adjuntar el Comparativo de\nPresupuestos",
+            "responsable": "Jefe de Tesorería",
+            "registro": "Correo electrónico / Sistema informático / Comparativo de Presupuestos"
+          },
+          {
+            "id": "1.1.2",
+            "actividad": "NOTA: Ver TB-FI-02 Calendario para pagos\nNOTA: Para deudas a vencer, remite el cronograma de\npagos a partir del sistema informático, adjuntando la\ndisponibilidad bancaria y los detalles necesarios, vía correo\nelectrónico\nRecibe la solicitud de autorización financiera, analiza y\naprueba\nEmite las consideraciones necesarios acerca del pago e\ninforma al Jefe de Tesorería",
+            "responsable": "Gerente Administrativo Financiero",
+            "registro": "Correo electrónico / Comparativo de Presupuestos"
+          },
+          {
+            "id": "1.1.3",
+            "actividad": "Informa al solicitante con las consideraciones necesarias\nNOTA: Para deudas a vencer, obtenida la autorización,\nemite la orden de pago según TB-FI-02 Calendario para\npagos\nNOTA: Para remuneración al personal superior, la solicitud\nes recibida directamente por el Jefe de Tesorería o Asistente\nde Tesorería, con copia al Gerente Administrativo Financiero\ny realiza el pago según el punto 2. Finalizado, informa al\nGerente Administrativo Financiero",
+            "responsable": "Jefe de Tesorería",
+            "registro": "Correo electrónico"
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "title": "NECESIDAD DE PAGO EN DISTINTOS CONCEPTOS",
+        "subAccordions": [
+          {
+            "id": "2.1",
+            "title": "EMISIÓN DE LA ORDEN DE PAGO",
+            "items": [
+              {
+                "id": "2.1.1",
+                "actividad": "A partir de la necesidad de pago en distintos conceptos, a\ntravés de las facturas, el detalle de deudas a vencer o\nsolicitud de viáticos, y según el TB-FI-02 Calendario para\npagos, remite al Asistente de Tesorería el detalle de cuentas\na pagar",
+                "responsable": "Jefe de Tesorería",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "2.1.2",
+                "actividad": "Emite la orden de pago a partir de la factura, solicitud de\nviáticos o, excepcionalmente, a partir del presupuesto\naprobado, y luego el cheque, teniendo en cuenta el orden\nestablecido en TB-FI-01 Bancos\nSella (Pagado Cheque Nro.) y registra en la parte posterior\nde la factura o presupuesto aprobado el número de cheque\nemitido para el pago.\nNOTA: De haberse generado un anticipo previo, lo aplica\nDe ser necesario, emite la nota de retención, ver TB-CO-01\nEmisión de comprobantes\nAdjunta a la Orden de pago, el cheque, factura o\nComparativo de Presupuestos y remite el legajo al Gerente\nAdministrativo Financiero para su verificación",
+                "responsable": "Asistente de Tesorería",
+                "registro": "Orden de pago/ Factura / Comparativo de presupuestos / Nota de retención / Sistema informático"
+              },
+              {
+                "id": "2.1.3",
+                "actividad": "De conformidad, firma la Orden de pago, de lo contrario, la\ndevuelve para su corrección",
+                "responsable": "Gerente Administrativo Financiero",
+                "registro": "Orden de pago/ Cheque / Factura / Comparativo de presupuestos"
+              },
+              {
+                "id": "2.1.4",
+                "actividad": "A partir de la aprobación del Gerente Administrativo\nFinanciero, firma la Orden de pago y el cheque\nNOTA: A consideración del Gerente Administrativo\nFinanciero, firma orden de pago y el cheque el Jefe de\nContabilidad",
+                "responsable": "Gerente General",
+                "registro": "Orden de pago/ Cheque"
+              },
+              {
+                "id": "2.1.5",
+                "actividad": "Retira la orden de pago y el cheque firmado e informa la\ndisponibilidad del pago o la remite a quien lo solicito\nEntrega el cheque y/o la nota de retención, haciendo firmar\nen el campo habilitado de la Orden de pago como constancia\ndel retiro de los valores\nNOTA: Para viáticos, genera un recibo para registrar la\nsalida de valores, una vez obtenida la rendición del viático, a\ntravés de la Planilla de rendición de viáticos, devuelve el\nrecibo al solicitante\nNOTA: El pago también puede ser retirado directamente por\nel proveedor. De ser así, entrega el cheque y/o el original de\nla nota de retención, hace firmar la orden de pago y/o el\nduplicado de la nota de retención como constancia de la\nentrega de los valores y retira el comprobante\ncorrespondiente\nNOTA: Para importaciones y anticipos a proveedores del\nexterior, realiza el pago al proveedor y cuando recibe el Swift\nbancario lo remite al Asistente de Importaciones, vía correo\nelectrónico. Adicionalmente, gestiona la obtención del Swift\nbancario original sellado por el banco y posteriormente lo\nremite al Asistente de Importaciones\nSi el pago se realizó vía tarjeta de crédito, se remite en vez\ndel Swift bancario, la confirmación de pago\nNOTA: Para pagos realizados a partir de presupuesto\naprobado, una vez obtenida la factura, sella (Pagado Cheque\nNro.) y registra en la parte posterior el número de cheque\ncon el cual se realizó el pago\nActualiza en el sistema informático el estado del pago y\nremite el legajo al Departamento de Contabilidad para su\narchivo, con todos los demás documentos: Orden de pago,\nfactura, recibo, duplicado de nota de retención y/o Planilla de\nrendición de viáticos",
+                "responsable": "Asistente de Tesorería / Jefe de Tesorería",
+                "registro": "Orden de pago/ Factura / Swift bancario / Planilla de rendición de viáticos / Correo electrónico"
+              },
+              {
+                "id": "2.1.6",
+                "actividad": "Archivo los documentos",
+                "responsable": "Auxiliar Contable",
+                "registro": "No aplica"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  // 6. PG-CM-04 Compras para la venta (reused from previous step)
+  {
+    "id": "PG-CM-04",
+    "title": "Compras para la venta (Rev 00 - 28/08/2020)",
+    "subAccordions": [
+      {
+        "id": "1",
+        "title": "DETECCIÓN Y ANÁLISIS DE LA NECESIDAD",
+        "subAccordions": [
+          {
+            "id": "1.1",
+            "title": "MATERIALES NUEVOS",
+            "items": [
+              {
+                "id": "1.1.1",
+                "actividad": "Según análisis de oportunidades, tendencia del mercado u oferta, solicita al Jefe\nde Compras la investigación o incorporación de nuevos productos\nDe poseer la información de proveedores, remite al Jefe de Compras para las\naveriguaciones correspondientes o solicita al mismo la búsqueda de proveedores",
+                "responsable": "Gerente Comercial Técnico",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.1.2",
+                "actividad": "Realiza las averiguaciones pertinentes sobre el nuevo producto si le fue solicitada\nla investigación sobre el mismo, o tramita directamente la compra si dicha\ninformación ya fue remitida por el Gerente Comercial Técnico\nSi la solicitud se realizó verbalmente o por WhatsApp, formaliza la misma a través\nde un correo electrónico al Gerente Comercial Técnico\nAdicionalmente, investiga si son necesarios requisitos especiales como patentes o\nla necesidad de equipamiento adicional para la importación y comercialización del\nnuevo producto con las entidades relacionadas y/o con el Despachante\nRemite el informe de la investigación al Gerente Comercial Técnico por correo\nelectrónico para su aprobación",
+                "responsable": "Jefe de Compras",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "1.1.3",
+                "actividad": "Verifica el reporte y si corresponde, aprueba la compra, remitiendo la decisión al\nJefe de Compras",
+                "responsable": "Gerente Comercial Técnico",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "1.1.4",
+                "actividad": "Si la incorporación fue aprobada, tramita la compra del producto, así también, si\ncorresponde, coordina las gestiones o documentaciones necesarias y la\nimplementación de los requisitos especiales necesarios con los demás\nresponsables de departamentos\nSi la aprobación se realizó verbalmente o por WhatsApp, formaliza la misma a\ntravés de un correo electrónico al Gerente Comercial Técnico\nPara el desarrollo de especificaciones del producto, informa al Jefe de Posventa y\nServicios",
+                "responsable": "Jefe de Compras",
+                "registro": "Correo electrónico"
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "title": "STOCK POR REPONER",
+            "subAccordions": [
+              {
+                "id": "1.2.1",
+                "title": "INSUMOS",
+                "items": [
+                  {
+                    "id": "1.2.1",
+                    "actividad": "A partir del Reporte de Consumo obtenido del Sistema, determina la necesidad de\ncompra de materiales para la venta",
+                    "responsable": "Jefe de Compras",
+                    "registro": "Sistema"
+                  }
+                ]
+              },
+              {
+                "id": "1.2.1",
+                "title": "EQUIPOS",
+                "items": [
+                  {
+                    "id": "1.2.1",
+                    "actividad": "Según la previsión o histórico de ventas, y tendencias del mercado determina los\ntipos, cantidades y modelos de equipos a adquirir y remite el pedido al Jefe de\nCompras",
+                    "responsable": "Gerente Comercial Técnico",
+                    "registro": "No aplica"
+                  }
+                ]
+              },
+              {
+                "id": "1.2.1",
+                "title": "REPUESTOS",
+                "items": [
+                  {
+                    "id": "1.2.1",
+                    "actividad": "A partir del informe de las necesidades detectadas o stock minimo del Sistema,\ndetermina las cantidades para contar con el stock necesario y remite la solicitud\nde compra al Jefe de Compras",
+                    "responsable": "Jefe de Posventa y Servicios",
+                    "registro": "Correo electrónico"
+                  }
+                ]
+              },
+              {
+                "id": "1.2.2",
+                "title": "SEGUIMIENTO",
+                "items": [
+                  {
+                    "id": "1.2.2",
+                    "actividad": "Remite el pedido al Asistente de Importaciones, indicando los detalles necesarios\nSi la compra usualmente se realiza por importación, pero no podrá satisfacerse la\nnecesidad en tiempo y forma por esta modalidad, informa al Gerente Comercial\nTécnico sobre el caso y tramita la compra localmente, exceptuando en este punto\na la compra de repuestos",
+                    "responsable": "Jefe de Compras",
+                    "registro": "Correo electrónico"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "title": "SOLICITUD Y RECEPCIÓN DE COTIZACIONES",
+            "subAccordions": [
+              {
+                "id": "1.3.1",
+                "title": "COMPRA LOCAL",
+                "items": [
+                  {
+                    "id": "1.3.1.1",
+                    "actividad": "Si el pedido está relacionado a un proveedor incluido en el Listado de\nProveedores, contacta con este para obtener el presupuesto. Si dicho proveedor\nno podrá satisfacer lo solicitado, realiza la búsqueda con otros proveedores\nRemite al Jefe de Compras la cotización",
+                    "responsable": "Asistente de Importaciones",
+                    "registro": "Correo electrónico"
+                  }
+                ]
+              },
+              {
+                "id": "1.3.2",
+                "title": "IMPORTACIONES",
+                "items": [
+                  {
+                    "id": "1.3.2.1",
+                    "actividad": "Contacta con el Proveedor correspondiente, según el Listado de Proveedores,\npara obtener la factura proforma y una vez obtenido, compara con cotizaciones\nanteriores para detectar variaciones en los costos\nRemite al Jefe de Compras la cotización con los detalles correspondientes\nAdicionalmente, solicita información sobre la carga para contratar el flete",
+                    "responsable": "Asistente de Importaciones",
+                    "registro": "Correo electrónico"
+                  },
+                  {
+                    "id": "1.3.2.2",
+                    "actividad": "Contacta con los proveedores de fletes locales e internacionales para obtener los\npresupuestos, elabora el comparativo y remite al Jefe de Compras",
+                    "responsable": "Asistente de Importaciones",
+                    "registro": "Correo electrónico"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "1.4",
+            "title": "AUTORIZACIÓN DE LA COMPRA",
+            "items": [
+              {
+                "id": "1.4.1",
+                "actividad": "Analiza la cotización, aprueba la compra o solicita la autorización a quien\ncorresponda según TB-CM-02 Niveles de aprobación de compras, y para las\nimportaciones, autoriza el proveedor del flete",
+                "responsable": "Jefe de Compras",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "1.4.2",
+                "actividad": "Informa de la decisión al Asistente de Importaciones",
+                "responsable": "Jefe de Compras",
+                "registro": "Correo electrónico"
+              }
+            ]
+          },
+          {
+            "id": "1.5",
+            "title": "CONFIRMACIÓN DE LA COMPRA",
+            "subAccordions": [
+              {
+                "id": "1.5.1",
+                "title": "COMPRA LOCAL",
+                "items": [
+                  {
+                    "id": "1.5.1.1",
+                    "actividad": "Registra el pedido en Sistema\nMovimientos\nImportaciones y Compras locales → Pedido\nSi en el pedido se encuentran nuevos artículos, genera los códigos en Sistema\nImportaciones y Compras locales\nDefiniciones → Artículos\nGenera la carpeta digital y el legajo físico de la compra con la numeración\ncorrelativa. En la carpeta digital se registran todas las operaciones\ncorrespondientes a la compra (Factura, registro de autorización, comunicaciones,\netc.) y en el legajo físico se incluyen las copias de los documentos que\nindefectiblemente deben ser impresos para su utilización diaria\nInforma al Jefe de Tesorería para el pago, adjuntando el presupuesto aprobado\nSi la compra se realizará de un nuevo proveedor, registra al mismo en el Listado\nde Proveedores",
+                    "responsable": "Asistente de Importaciones",
+                    "registro": "Sistema\nCorreo electrónico / Listado de Proveedores Locales"
+                  }
+                ]
+              },
+              {
+                "id": "1.5.1.2",
+                "actividad": "Procesa el pedido según PG-FI-01 Pagos",
+                "responsable": "Jefe de Tesorería",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.5.1.3",
+                "actividad": "Informa al Proveedor de la confirmación del pedido con los detalles del pago",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Correo electrónico"
+              }
+            ]
+          },
+          {
+            "id": "1.5.2",
+            "title": "IMPORTACIÓN",
+            "items": [
+              {
+                "id": "1.5.2.1",
+                "actividad": "Genera la carpeta digital y el legajo físico de la importación con la numeración\ncorrelativa. En la carpeta digital se registran todas las operaciones\ncorrespondientes a la importación (Facturas proforma, Swift de pagos, factura\ncomercial o Invoice, registro de comunicaciones, etc) y en el legajo fisico se\nincluyen las copias de los documentos que indefectiblemente deben ser impresos\npara su utilización diaria\nSi la compra o el flete se realizará con un nuevo proveedor, registra al mismo en el\nListado de Proveedores",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Correo electrónico / Listado de Proveedores del Exterior"
+              },
+              {
+                "id": "1.5.2.2",
+                "actividad": "Realiza la carga de los datos de la importación en el sistema VUI y genera la\norden de pago\nInforma al Jefe de Tesorería para el trámite del pago",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "1.5.2.3",
+                "actividad": "Procesa el pedido según PG-FI-01 Pagos",
+                "responsable": "Jefe de Tesorería",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.5.2.4",
+                "actividad": "Informa al Proveedor de la confirmación del pedido, así como también sobre la\nmodalidad y el Proveedor seleccionado para el flete",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Correo electrónico"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "1.6",
+        "title": "SEGUIMIENTO DE LA COMPRA",
+        "subAccordions": [
+          {
+            "id": "1.6.1",
+            "title": "COMPRA LOCAL",
+            "items": [
+              {
+                "id": "1.6.1.1",
+                "actividad": "Monitorea periódicamente la compra y atiende las consultas del Proveedor",
+                "responsable": "Asistente de Importaciones",
+                "registro": "No aplica"
+              }
+            ]
+          },
+          {
+            "id": "1.6.2",
+            "title": "IMPORTACIÓN",
+            "items": [
+              {
+                "id": "1.6.2.1",
+                "actividad": "Realiza el seguimiento de la carga y registra en la Planilla de Importaciones:\na)\tHasta el momento del embarque, con el Proveedor\nb)\tDesde el embarque hasta el puerto de destino, con el Flete\nSi se registran demoras, archiva los correos electrónicos que evidencian las\nresponsabilidades",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Planilla de Importaciones / Correo electrónico"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "1.7",
+        "title": "CONFIRMACIÓN DE LLEGADA",
+        "subAccordions": [
+          {
+            "id": "1.7.1",
+            "title": "COMPRA LOCAL",
+            "items": [
+              {
+                "id": "1.7.1.1",
+                "actividad": "Confirmada la disponibilidad por parte del Proveedor y según las condiciones\nacordadas, informa al Coordinador de Logistica para el retiro del pedido o la\npreparación del lugar para la descarga en el depósito correspondiente",
+                "responsable": "Asistente de Importaciones",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.7.1.2",
+                "actividad": "Procede según PG-LO-01 Gestión de mercaderias",
+                "responsable": "Coordinador de Logística",
+                "registro": "No aplica"
+              }
+            ]
+          },
+          {
+            "id": "1.7.2",
+            "title": "IMPORTACIÓN",
+            "items": [
+              {
+                "id": "1.7.2.1",
+                "actividad": "Recibe los documentos de la importación y los verifica, pudiendo ser estos:\nFactura comercial\nPacking list\nB/L, tracking, CRT\nOtros\nSolicita al Jefe de Compras la asignación del Despachante para la carga, informa\na este y remite la documentación necesaria junto con el Swift bancario\nActualiza los legajos de la importación e informa al Coordinador de Logística para\nla asignación del lugar de descarga de las mercaderías",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Según sea el caso"
+              },
+              {
+                "id": "1.7.2.2",
+                "actividad": "Procede según PG-LO-01 Gestión de mercaderías",
+                "responsable": "Coordinador de Logística",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.7.2.3",
+                "actividad": "Tramita el despacho de las mercaderías y al término del proceso, remite la\ndocumentación al Asistente de Importaciones",
+                "responsable": "Despachante",
+                "registro": "Despacho"
+              },
+              {
+                "id": "1.7.2.4",
+                "actividad": "Recibe el despacho de la carga y gestiona con el Despachante los comprobantes\nde los gastos inherentes, provisionalmente se pueden utilizar copias de dichos\ncomprobantes hasta obtener los originales",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Despacho/ Factura"
+              },
+              {
+                "id": "1.7.2.5",
+                "actividad": "Registra los comprobantes de los gastos de la carga en Sistema\nImportaciones\ny Compras locales → Factura\nConsolida el despacho en Sistema Importaciones y Compras locales →\nDespacho\nConfirma el Pedido en Sistema\nImportaciones y Compras locales → Pedido",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Sistema"
+              },
+              {
+                "id": "1.7.2.6",
+                "actividad": "Remite el Packing list o el detalle de las mercaderías por correo electrónico al\nEncargado de Depósito o Encargado de Centro de Distribución, según donde fue\nasignado el lugar para la descarga, tomando la precaución de copiar solo las\ncaracterísticas y cantidades",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Correo electrónico"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "1.8",
+        "title": "INGRESO AL STOCK",
+        "items": [
+          {
+            "id": "1.8.1",
+            "actividad": "NOTA: Aquí se refiere al encargado del depósito donde llegan las mercaderías,\npudiendo ser Encargado de Stock (Servicio Técnico) Encargado de Depósito o\nEncargado de Centro de Distribución\nRecibe las mercaderías y envía el reporte correspondiente al Asistente de\nImportaciones",
+            "responsable": "Encargado de Depósito",
+            "registro": "No aplica"
+          }
+        ]
+      },
+      {
+        "id": "1.9",
+        "title": "REGISTRO DEL INGRESO",
+        "subAccordions": [
+          {
+            "id": "1.9.1",
+            "title": "COMPRA LOCAL",
+            "items": [
+              {
+                "id": "1.9.1.1",
+                "actividad": "Verifica el reporte del ingreso de las mercaderías y si hay diferencias con el\npedido, realiza la gestión con el proveedor e informa al Jefe de Compras\nRegistra la Factura de la compra en Sistema Cuentas a Pagar → Movimientos\n→ Compras\nRealiza una copia de la Factura y solicita la firma del original y de la copia al Jefe\nde Compras",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Correo electrónico / Sistema"
+              },
+              {
+                "id": "1.9.1.2",
+                "actividad": "Firma al dorso de la Factura original y la copia, y devuelve ambos al Asistente de\nImportaciones",
+                "responsable": "Jefe de Compras",
+                "registro": "Factura/Copia de Factura"
+              },
+              {
+                "id": "1.9.1.3",
+                "actividad": "Si la Factura ya fue abonada, remite la Factura a Finanzas o de lo contrario,\nremite a Contabilidad, haciendo firmar la copia como constancia",
+                "responsable": "Asistente de Importaciones",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.9.1.4",
+                "actividad": "Firma el acuse de la Factura y entrega al Asistente de Importaciones. y procesa la\nFactura\nFirma el acuse de la Factura y entrega al Asistente de Importaciones\nProcesa la Factura según PG-FI-01 Pagos",
+                "responsable": "Asistente Contable / Encargado de Cuentas a Pagar",
+                "registro": "Copia de Factura"
+              },
+              {
+                "id": "1.9.1.5",
+                "actividad": "Archiva el acuse de la Factura y actualiza los legajos de la compra",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Legajos"
+              }
+            ]
+          },
+          {
+            "id": "1.9.2",
+            "title": "IMPORTACIÓN",
+            "items": [
+              {
+                "id": "1.9.2.1",
+                "actividad": "Verifica el reporte del ingreso de las mercaderías y si hay diferencias con el\npedido, realiza la gestión con el proveedor y registra los resultados del proceso en\nla Planilla de Importaciones",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Correo electrónico / Sistema"
+              },
+              {
+                "id": "1.9.2.2",
+                "actividad": "Confirma el despacho en Sistema Importaciones y Compras locales\nDespacho e informa al Asistente de Importaciones\nImprime 2 copias del Despacho y hacer firmar al Jefe de Compras",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Sistema"
+              },
+              {
+                "id": "1.9.2.3",
+                "actividad": "Firma ambas copias del Despacho y entrega al Asistente de Importaciones",
+                "responsable": "Jefe de Compras",
+                "registro": "Copia de Despacho"
+              },
+              {
+                "id": "1.9.2.4",
+                "actividad": "Remite ambas copias del Despacho a Contabilidad",
+                "responsable": "Asistente de Importaciones",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.9.2.4",
+                "actividad": "Informa del cierre del proceso al Jefe de Compras, al Coordinador de Logistica y\nal Gerente Comercial Técnico de la disponibilidad de las mercaderías para la\ncomercialización",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "1.9.2.5",
+                "actividad": "Firma el acuse del Despacho y entrega al Asistente de Importaciones, y procesa el\nDespacho",
+                "responsable": "Asistente Contable",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.9.2.6",
+                "actividad": "Archiva el acuse del Despacho y actualiza los legajos de la importación",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Legajo de la importación"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "title": "PROVEEDORES",
+        "subAccordions": [
+          {
+            "id": "2.1",
+            "title": "INCORPORACIÓN DE NUEVOS PROVEEDORES",
+            "items": [
+              {
+                "id": "2.1",
+                "actividad": "Se da a partir de que los proveedores incluidos en el Listado de Proveedores no sean capaces de suministrar las mercaderías ante una\nnecesidad de compra y son incluidos durante el proceso de compra, dicho proveedor permanecerá sin nota hasta la siguiente evaluación\nprogramada\nNOTA: Los proveedores anteriores a la implementación de este procedimiento, se consideran aprobados por comportamiento histórico de\nlos mismos",
+                "responsable": "",
+                "registro": ""
+              }
+            ]
+          },
+          {
+            "id": "2.2",
+            "title": "EVALUACIÓN PERIÓDICA DE PROVEEDORES",
+            "items": [
+              {
+                "id": "2.2",
+                "actividad": "Anualmente, se evalúa el comportamiento de los proveedores que hayan tenido movimiento en el período en cuanto a:\nCalidad del producto: mediante la percepción general, registro de devoluciones e\ninformes de Productos No Conformes\nCalificación:\n4: Menos del 5% de los productos tuvieron problemas\n5: No se han tenido problemas\n3: Entre el 5% y el 10% de los productos con problemas\n2: Entre 10% y el 49% de los productos con problemas\n1: 50% o más de los productos con problemas\nPonderación: Según la planilla de evaluación en cada caso.\nDisponibilidad de las mercaderías / Tiempo de entrega, con respecto a los plazos\nestimados por el Proveedor.\nCalificación:\n5: Cumplimiento de los plazos en todas las compras\n4: Generalmente cumple los plazos\n3: Cumple los plazos en aprox. la mitad de los casos\n2: Casi nunca cumple los plazos\n1: Nunca cumple los plazos\nPonderación: Según la planilla de evaluación en cada caso.\nCondiciones de venta / precio\nCalificación:\n5: Siempre tiene el mejor precio y facilita las condiciones de pago\n4: Suele tener buen precio y facilita las condiciones de pago\n3: Tiene un precio y facilidad en las condiciones regulares\n2: Tiene precio elevado y condiciones poco favorables\n1: Siempre es el más caro y condiciones no favorables\nPonderación: Según la planilla de evaluación en cada caso.\nLos Proveedores con calificación inferior al 60% serán comunicados de su\nsituación al área relacionada y serán puestos a consideración de la Gerencia\nComercial Técnica y jefatura del área para su continuidad como proveedor\nLos Proveedores sin movimiento en el periodo se incluyen en un apartado con la\naclaración correspondiente\nEl informe es enviado a las Gerencia Comercial Técnica y jefaturas de área para\nsu conocimiento",
+                "responsable": "Jefe de área / Jefe de Compras",
+                "registro": "Informe de evaluación del Proveedor Local o del Exterior"
+              }
+            ]
+          },
+          {
+            "id": "2.3",
+            "title": "CUENTA CORRIENTE",
+            "items": [
+              {
+                "id": "2.3.1",
+                "actividad": "Realiza el seguimiento de los saldos de las proformas en tránsito y de las\nmercaderías ya recibidas registrados en la Planilla de Importaciones\nSi corresponde, solicita los pagos por correo electrónico al Jefe de Tesorería\nindicando los datos necesarios para la provisión de fondos",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "2.3.2",
+                "actividad": "Procede según PG-FI-01 Pagos",
+                "responsable": "Jefe de Tesoreria",
+                "registro": "No aplica"
+              },
+              {
+                "id": "2.3.3",
+                "actividad": "Remite al proveedor el comprobante del pago realizado y realiza la conciliación de\ncuentas registrando el comprobante en la Planilla de Importaciones",
+                "responsable": "Asistente de Importaciones",
+                "registro": "Planilla de Importaciones"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  // 7. PG-CO-02 Venta de insumos
+  {
+    "id": "PG-CO-02",
+    "title": "Venta de insumos (Rev 01 - 26-09-2025)",
+    "subAccordions": [
+      {
+        "id": "1",
+        "title": "PEDIDO DEL CLIENTE",
+        "subAccordions": [
+          {
+            "id": "1.1",
+            "title": "RECEPCIÓN DEL PEDIDO",
+            "items": [
+              {
+                "id": "1.1.1",
+                "actividad": "Recibe el pedido del Cliente presencialmente o a través de orden de compra, correo electrónico, llamada telefónica o WhatsApp y verifica la disponibilidad de lo solicitado",
+                "responsable": "Asesor de Ventas",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.1.2",
+                "actividad": "Si el Cliente es extranjero y el artículo solicitado está clasificado como RT (Régimen de turismo) solicita la copia del documento de identidad del Cliente para confirmar la nacionalidad y procesar la venta como exenta, para lo cual solicita la habilitación al Coordinador de TI y aguarda para procesar la operación. Estos artículos RT también pueden comercializarse a nacionales imputando el IVA correspondiente al emitir la Factura",
+                "responsable": "Asesor de Ventas",
+                "registro": "Copia del documento de identidad"
+              },
+              {
+                "id": "1.1.3",
+                "actividad": "Si el cliente es nuevo, registrar según IT-IN-01 Instructivo Sistema Ping – Módulo Ventas",
+                "responsable": "Asesor de Ventas",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.1.4",
+                "actividad": "Si el Cliente opera con orden de compra se debe contar primero con la misma para registrar el Pedido. Una vez recibida la orden de compra, imprime y entrega posteriormente al Cajero para adjuntar a la Factura",
+                "responsable": "Asesor de Ventas",
+                "registro": "Orden de compra"
+              },
+              {
+                "id": "1.1.5",
+                "actividad": "Si el Cliente solicita abonar por giro o transferencia, indica las cuentas habilitadas y solicita el comprobante una vez procesado el Pedido",
+                "responsable": "Asesor de Ventas",
+                "registro": "Comprobante de giro o transferencia"
+              },
+              {
+                "id": "1.1.6",
+                "actividad": "Si el Cliente solicita abonar con cheque diferido y no cuenta con línea de crédito habilitada, solicita a Cobranzas la autorización y aguarda la habilitación si la hubiere para procesar la operación",
+                "responsable": "Asesor de Ventas",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.1.7",
+                "actividad": "Si el pedido es con envío, se debe considerar para asignar el tipo de envío apropiado:\nimporte mínimo, destino, peso y presentación de los artículos, forma de pago del Cliente\nPara envíos con moto, consultar horarios y costos en PL-LO-10 Costos de envío Delivery\nPara envíos con flota, consultar horarios y consideraciones en TB-LO-02 Horarios de reparto\nSi es para envío por encomienda, consulta la transportadora por la cual se debe hacer el envío\nSi el punto de entrega es diferente al habitual, registra el mismo en el Sistema según IT-IN-01 Instructivo Sistema Ping – Módulo Ventas",
+                "responsable": "Asesor de Ventas",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.1.8",
+                "actividad": "Si no se cuenta con el artículo, consulta en el Sistema Inventiva si hay un producto sustituto registrado ingresando en Ventas y Facturación > Definiciones > Consulta de artículos sustitutos e informa al Cliente sobre los artículos similares disponibles o direcciona el pedido hacia otras sucursales donde se cuente con disponibilidad",
+                "responsable": "Asesor de Ventas",
+                "registro": "Sistema Inventiva"
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "title": "REGISTRO DEL PEDIDO",
+            "items": [
+              {
+                "id": "1.2.1",
+                "actividad": "Registra el pedido en el sistema según IT-IN-02 Preventas",
+                "responsable": "Asesor de Ventas",
+                "registro": "Sistema Ping"
+              },
+              {
+                "id": "1.2.2",
+                "actividad": "Ante alguna imposibilidad para emitir el Pedido a través del Sistema, utiliza el talonario impreso de Orden de Pedido para generarlo y una vez reestablecido, regulariza el registro en el Sistema Ping",
+                "responsable": "Asesor de Ventas",
+                "registro": "Orden de Pedido"
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "title": "VERIFICACIÓN DEL PEDIDO",
+            "items": [
+              {
+                "id": "1.3.1",
+                "actividad": "Verifica la disponibilidad y:\nSi se cuenta con la totalidad de los ítems, procesa el Pedido del Cliente\nSi alguno de los artículos solicitados no cuenta con existencia, informa al Asesor de Ventas de los ítems disponibles y solicita el registro de un nuevo pedido con lo disponible para procesarlo y entrega el Pedido original al Cajero para su anulación\nSi no se cuenta con ninguno de los ítems, entrega el Pedido al Cajero para su anulación e informa al Asesor de Ventas",
+                "responsable": "Encargado de Depósito",
+                "registro": "Pedido"
+              },
+              {
+                "id": "1.3.2",
+                "actividad": "Los Pedidos no procesados anula según IT-IN-01 Instructivo Sistema Ping – Módulo Ventas",
+                "responsable": "Cajero",
+                "registro": "No aplica"
+              }
+            ]
+          },
+          {
+            "id": "1.4",
+            "title": "FACTURACIÓN Y COBRO",
+            "items": [
+              {
+                "id": "1.4.1",
+                "actividad": "Procesa el Pedido según PG-FI-03 Caja de recaudaciones",
+                "responsable": "Cajero",
+                "registro": "No aplica"
+              }
+            ]
+          },
+          {
+            "id": "1.5",
+            "title": "PREPARACIÓN DEL PEDIDO",
+            "items": [
+              {
+                "id": "1.5.1",
+                "actividad": "Una vez facturado, prepara el pedido según IT-LO-01 Orden en Depósitos y CD",
+                "responsable": "Encargado de Depósito",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.5.2",
+                "actividad": "Una vez completada la preparación del pedido, firma el Pedido y solicita al Cajero la verificación",
+                "responsable": "Encargado de Depósito",
+                "registro": "Pedido"
+              }
+            ]
+          },
+          {
+            "id": "1.6",
+            "title": "VERIFICACIÓN PRE ENTREGA",
+            "items": [
+              {
+                "id": "1.6.1",
+                "actividad": "Verifica el pedido antes de la entrega considerando: 1) cantidad y código de los artículos, 2) estado del envase o embalaje del producto, 3) vencimiento de los artículos. Si detectase algún inconveniente, solicita el cambio del artículo al Encargado de Depósito",
+                "responsable": "Cajero",
+                "registro": "Pedido"
+              },
+              {
+                "id": "1.6.2",
+                "actividad": "Una vez verificado, firma el Pedido en el campo correspondiente",
+                "responsable": "Cajero",
+                "registro": "Pedido"
+              }
+            ]
+          },
+          {
+            "id": "1.7",
+            "title": "ENTREGA DEL PEDIDO",
+            "subAccordions": [
+              {
+                "id": "1.7.1",
+                "title": "RETIRA EL CLIENTE",
+                "items": [
+                  {
+                    "id": "1.7.1.1",
+                    "actividad": "Entrega los artículos al Cliente y solicita la firma del Pedido como constancia de la entrega",
+                    "responsable": "Encargado de Depósito",
+                    "registro": "Pedido"
+                  },
+                  {
+                    "id": "1.7.1.2",
+                    "actividad": "Archiva el Pedido entregado",
+                    "responsable": "Encargado de Depósito",
+                    "registro": "Pedido"
+                  }
+                ]
+              },
+              {
+                "id": "1.7.2",
+                "title": "DELIVERY CON MOTO",
+                "items": [
+                  {
+                    "id": "1.7.2.1",
+                    "actividad": "Organiza las rutas y coordina con el Delivery las entregas, Entrega al Delivery la documentación de la venta con las indicaciones correspondientes",
+                    "responsable": "Cajero",
+                    "registro": "Factura impresa"
+                  },
+                  {
+                    "id": "1.7.2.2",
+                    "actividad": "Entrega los artículos y solicita al Delivery la firma del Pedido como constancia del retiro",
+                    "responsable": "Encargado de Depósito",
+                    "registro": "Pedido"
+                  },
+                  {
+                    "id": "1.7.2.3",
+                    "actividad": "Traslada el pedido y realiza la entrega al Cliente, Si corresponde, realiza el cobro",
+                    "responsable": "Delivery",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "1.7.2.4",
+                    "actividad": "Si debe hacer firmar la Factura, verifica que el firmante este autorizado consultando en la app el registro de firmas",
+                    "responsable": "Delivery",
+                    "registro": "App Delivery / Factura impresa"
+                  },
+                  {
+                    "id": "1.7.2.5",
+                    "actividad": "Finalizada la entrega, realiza la rendición de la documentación y los valores si fue realizado el cobro al Cajero y al Encargado de Depósito respectivamente",
+                    "responsable": "Delivery",
+                    "registro": "No aplica"
+                  }
+                ]
+              },
+              {
+                "id": "1.7.3",
+                "title": "DELIVERY CON FLOTA",
+                "items": [
+                  {
+                    "id": "1.7.3.1",
+                    "actividad": "(Suc. de Asunción, Gran Asunción y CD)\nVerifica en el Sistema Ping el listado de pedidos a entregar, asigna los choferes y coordina las entregas según los horarios establecidos en TB-LO-02 Horarios de repartos\n(CDE-ENC-PJC-Cnel Oviedo)",
+                    "responsable": "Coordinador de Transporte / Encargado de Depósito",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "1.7.3.2",
+                    "actividad": "Entrega al Chofer el original de la factura y recibo para el envío al Cliente",
+                    "responsable": "Cajero",
+                    "registro": "Factura impresa"
+                  },
+                  {
+                    "id": "1.7.3.3",
+                    "actividad": "Entrega al Chofer los artículos de los pedidos asignados y solicita la firma del Pedido como constancia del retiro",
+                    "responsable": "Encargado de Depósito",
+                    "registro": "Pedido"
+                  },
+                  {
+                    "id": "1.7.3.4",
+                    "actividad": "Traslada el pedido y realiza las entregas asignadas",
+                    "responsable": "Chofer",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "1.7.3.5",
+                    "actividad": "Si debe hacer firmar la Factura, verifica que el firmante este autorizado consultando en la app el registro de firmas",
+                    "responsable": "Chofer",
+                    "registro": "App Delivery / Factura impresa"
+                  },
+                  {
+                    "id": "1.7.3.6",
+                    "actividad": "Finalizada la entrega, realiza la rendición de la documentación y los valores si fueron realizados cobros al Cajero",
+                    "responsable": "Chofer",
+                    "registro": "No aplica"
+                  }
+                ]
+              },
+              {
+                "id": "1.7.4",
+                "title": "ENVÍO POR ENCOMIENDA",
+                "items": [
+                  {
+                    "id": "1.7.4.1",
+                    "actividad": "Prepara la carga según el tipo de artículo y agrega la etiqueta para el envío con los datos necesarios para su identificación",
+                    "responsable": "Encargado de Depósito",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "1.7.4.2",
+                    "actividad": "Solicita al Cajero la documentación de la venta y anexa a la carga para el Cliente",
+                    "responsable": "Encargado de Depósito",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "1.7.4.3",
+                    "actividad": "Si debe abonar el envío, solicita los fondos según PG-FI-02 Caja chica",
+                    "responsable": "Encargado de Depósito",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "1.7.4.4",
+                    "actividad": "Coordina con el Chofer el traslado para el envío, Si corresponde, entrega los valores para el pago de la encomienda",
+                    "responsable": "Encargado de Depósito",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "1.7.4.5",
+                    "actividad": "Si la misma Transportadora pasa a retirar, entrega la carga y firma la Boleta de Levante",
+                    "responsable": "Encargado de Depósito",
+                    "registro": "Boleta de Levante"
+                  },
+                  {
+                    "id": "1.7.4.6",
+                    "actividad": "Traslada el pedido hasta la Transportadora y entrega la carga con las indicaciones correspondientes, Si corresponde, realiza el pago y solicita el comprobante correspondiente",
+                    "responsable": "Chofer",
+                    "registro": "Boleta de Levante / Factura"
+                  },
+                  {
+                    "id": "1.7.4.7",
+                    "actividad": "Finalizada la entrega, entrega la Boleta de Levante al Encargado de Depósito y si corresponde, rinde los valores al Encargado de Caja Chica",
+                    "responsable": "Chofer",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "1.7.4.8",
+                    "actividad": "Anexa la Boleta de levante al Pedido y archiva como constancia",
+                    "responsable": "Encargado de Depósito",
+                    "registro": "Boleta de Levante"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  // 8. PG-CO-03 Venta de equipos
+  {
+    "id": "PG-CO-03",
+    "title": "Venta de equipos (Rev 01 - 26-09-2025)",
+    "subAccordions": [
+      {
+        "id": "1",
+        "title": "DEMOSTRACIÓN DE EQUIPOS",
+        "subAccordions": [
+          {
+            "id": "1.1",
+            "title": "PROGRAMACIÓN",
+            "items": [
+              {
+                "id": "1.1.1",
+                "actividad": "Si el Cliente solicita una demostración de equipo, notifica al Encargado de ATC para programar la demostración, con la fecha y hora propuesta y el equipo. OBS.:  La programación es a efectos de acondicionar el equipo y asignar un Técnico para que acompañe la demostración",
+                "responsable": "Asesor de Ventas",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "1.1.2",
+                "actividad": "Notifica al Encargado Técnico con los detalles correspondientes",
+                "responsable": "Encargado de ATC",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.1.3",
+                "actividad": "Asigna y notifica al Técnico para la demostración e informa al Encargado de ATC",
+                "responsable": "Encargado Técnico",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.1.4",
+                "actividad": "Informa al Asesor de Ventas por correo electrónico sobre la programación",
+                "responsable": "Encargado de ATC",
+                "registro": "Correo electrónico"
+              },
+              {
+                "id": "1.1.5",
+                "actividad": "Coordina con el Cliente según la programación y acompaña la demostración del equipo",
+                "responsable": "Asesor de Ventas",
+                "registro": "No aplica"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "title": "CONFIRMACIÓN DE COMPRA DEL CLIENTE",
+        "subAccordions": [
+          {
+            "id": "2.1",
+            "title": "PLOTTER DE CORTE Y SERIGRAFÍA MANUAL",
+            "items": [
+              {
+                "id": "2.1.2",
+                "actividad": "Registra el Pedido en el Sistema Ping e informa al Encargado de Stock y Cajero para la emisión de la factura y el cobro correspondiente",
+                "responsable": "Asesor de Ventas",
+                "registro": "Pedido"
+              },
+              {
+                "id": "2.1.3",
+                "actividad": "Procede según PG-FI-03 Caja de recaudaciones",
+                "responsable": "Cajero",
+                "registro": "No aplica"
+              },
+              {
+                "id": "2.1.4",
+                "actividad": "Informa al Encargado de ATC por correo electrónico indicando los datos de la operación",
+                "responsable": "Asesor de Ventas",
+                "registro": "No aplica"
+              },
+              {
+                "id": "2.1.5",
+                "actividad": "Procede según PG-LO-02 Control de Stock - Depósitos",
+                "responsable": "Encargado de Depósito",
+                "registro": "Factura"
+              },
+              {
+                "id": "2.1.6",
+                "actividad": "Procede según PG-ST-01 Servicio de Instalación de equipos",
+                "responsable": "Encargado de ATC",
+                "registro": "No aplica"
+              }
+            ]
+          },
+          {
+            "id": "2.2",
+            "title": "IMPRESORAS, CNC, TERMOFORMADO Y SERIGRAFÍA INDUSTRIAL",
+            "subAccordions": [
+              {
+                "id": "2.2.1",
+                "title": "INFORME Y AUTORIZACIÓN DE LA OPERACIÓN",
+                "items": [
+                  {
+                    "id": "2.2.1.1",
+                    "actividad": "Verifica el stock del equipo e informa al Gerente Comercial Técnico sobre la operación: tipo, Cliente, forma de pago y disponibilidad",
+                    "responsable": "Asesor de Ventas",
+                    "registro": "Correo electrónico"
+                  },
+                  {
+                    "id": "2.2.1.2",
+                    "actividad": "Verifica la operación y autoriza emitiendo los comentarios correspondientes por correo electrónico",
+                    "responsable": "Gerente Comercial Técnico",
+                    "registro": "Correo electrónico"
+                  },
+                  {
+                    "id": "2.2.1.3",
+                    "actividad": "Si la operación es a crédito, copia la autorización al Jefe de Créditos y Cobranzas",
+                    "responsable": "Gerente Comercial Técnico",
+                    "registro": "Correo electrónico"
+                  },
+                  {
+                    "id": "2.2.1.4",
+                    "actividad": "Si el equipo se debe adquirir, copia el informe al Jefe de Compras",
+                    "responsable": "Gerente Comercial Técnico",
+                    "registro": "Correo electrónico"
+                  },
+                  {
+                    "id": "2.2.1.5",
+                    "actividad": "Si la operación es a crédito, procede según PG-CC-01 Créditos",
+                    "responsable": "Asesor de Ventas",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "2.2.1.6",
+                    "actividad": "Si el equipo se debe adquirir, solicita la orden de compra al Cliente",
+                    "responsable": "Asesor de Ventas",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "2.2.1.7",
+                    "actividad": "Si el Cliente abonará un anticipo por la operación, registra el Pedido en el Sistema Ping e informa al Cajero para la emisión de la factura y el cobro correspondiente. NOTA: Para los anticipos se debe utilizar el artículo PAGO TOTAL ANTES DE LA ENTREGA o PAGO PARCIAL ANTES DE LA ENTREGA",
+                    "responsable": "Asesor de Ventas",
+                    "registro": "Sistema Ping"
+                  },
+                  {
+                    "id": "2.2.1.8",
+                    "actividad": "Procede según PG-FI-03 Caja de recaudaciones",
+                    "responsable": "Cajero",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "2.2.1.9",
+                    "actividad": "Procede según PG-CM-04 Compras para la venta",
+                    "responsable": "Jefe de Compras",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "2.2.1.10",
+                    "actividad": "Procede según PG-ST-05 Instalación de equipos",
+                    "responsable": "Encargado de ATC",
+                    "registro": "No aplica"
+                  }
+                ]
+              },
+              {
+                "id": "2.2.2",
+                "title": "ENTREGA DEL EQUIPO",
+                "items": [
+                  {
+                    "id": "2.2.2.1",
+                    "actividad": "Una vez recibida la confirmación del agendamiento de la entrega o la entrega misma por parte del Servicio Técnico, registra el Pedido en el Sistema Ping para la facturación del equipo e informa al Cajero para la emisión de la factura y el cobro correspondiente",
+                    "responsable": "Asesor de Ventas",
+                    "registro": "Correo electrónico"
+                  },
+                  {
+                    "id": "2.2.2.2",
+                    "actividad": "Procede según PG-FI-03 Caja de recaudaciones",
+                    "responsable": "Cajero",
+                    "registro": "No aplica"
+                  },
+                  {
+                    "id": "2.2.2.3",
+                    "actividad": "Tramita la Nota de Crédito por el anticipo con el Asistente de Logística para ajustar el estado de cuenta del cliente",
+                    "responsable": "Asesor de Ventas",
+                    "registro": "Correo electrónico"
+                  },
+                  {
+                    "id": "2.2.2.4",
+                    "actividad": "Emite la Nota de crédito en el Sistema Ping por la factura del anticipo del Cliente",
+                    "responsable": "Asistente de Logística",
+                    "registro": "Sistema Ping"
+                  },
+                  {
+                    "id": "2.2.2.5",
+                    "actividad": "Informa al Asesor de Ventas de la emisión de la Nota de crédito",
+                    "responsable": "Asistente de Logística",
+                    "registro": "Correo electrónico"
+                  },
+                  {
+                    "id": "2.2.2.6",
+                    "actividad": "Si hay documentación pendiente de firma, coordina con el Jefe de Créditos y Cobranzas la regularización",
+                    "responsable": "Asesor de Ventas",
+                    "registro": "No aplica"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  // 9. PG-CO-04 Mantenimiento de datos de clientes
+  {
+    "id": "PG-CO-04",
+    "title": "Mantenimiento de datos de clientes (Rev 00 - 26-09-2026)",
+    "subAccordions": [
+      {
+        "id": "1",
+        "title": "MANTENIMIENTO DE DATOS",
+        "subAccordions": [
+          {
+            "id": "1.1",
+            "title": "DATOS GENERALES",
+            "items": [
+              {
+                "id": "1.1.1",
+                "actividad": "Cuando detecte o el Cliente informe algún cambio sobre sus datos generales, realiza los cambios en ambos sistemas\nINVENTIVA Ingresas a Ventas y Facturación → Definiciones → Personas\nPresiona F9 y busca el Cliente, al ubicarlo presiona ENTER y F8\nEn el campo que corresponda, realiza el cambio y presionar F10 PING\nVer según IT-IN-01 Instructivo Sistema Ping – Módulo Ventas",
+                "responsable": "Asesor de Ventas",
+                "registro": "Sistema Inventiva / Sistema Ping"
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "title": "AUTORIZADOS",
+            "items": [
+              {
+                "id": "1.2.1",
+                "actividad": "Cuando hubiere algún cambio en las personas autorizadas por el cliente para firma de documentos, completa la Autorización para firma de documentos, solicita la copia del C. I. de los autorizados y hace firmar al Cliente",
+                "responsable": "Asesor de Ventas",
+                "registro": "Autorización para firma de documentos"
+              },
+              {
+                "id": "1.2.2",
+                "actividad": "Remite el legajo al Jefe de Créditos y Cobranzas",
+                "responsable": "Asesor de Ventas",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.2.3",
+                "actividad": "Actualiza la ficha del Cliente en ambos sistemas INVENTIVA Ingresa a Ventas y Facturación → Definiciones → Cliente\nPresiona F9 y busca el Cliente, al ubicarlo presiona ENTER y F8\nEn el campo Firmas Autorizadas registra los datos de los firmantes: nombre y apellido, y no. de C.I., presiona F10 para guardar\nPING\nVer según IT-IN-01 Instructivo Sistema Ping – Módulo Ventas",
+                "responsable": "Jefe de Créditos y Cobranzas",
+                "registro": "Sistema Inventiva / Sistema Ping"
+              },
+              {
+                "id": "1.2.4",
+                "actividad": "Archiva el legajo en el legajo del Cliente",
+                "responsable": "Jefe de Créditos y Cobranzas",
+                "registro": "No aplica"
+              }
+            ]
+          },
+          {
+            "id": "1.3",
+            "title": "DIRECCIONES DE ENTREGA",
+            "items": [
+              {
+                "id": "1.3.1",
+                "actividad": "Cuando detecte o el Cliente informe algún cambio sobre las ubicaciones de entregas, actualiza la ficha del Cliente en el sistema Ping según IT-IN-01 Instructivo Sistema Ping – Módulo Ventas",
+                "responsable": "Asesor de Ventas",
+                "registro": "Sistema Ping"
+              }
+            ]
+          },
+          {
+            "id": "1.4",
+            "title": "ZONAS",
+            "items": [
+              {
+                "id": "1.4.1",
+                "actividad": "Cada cliente debe ser asignado a una o varias sucursales para las entregas de pedidos y también para el cálculo de consumo y reposición de stock de dichas sucursales\nPara registrar las sucursales en la ficha del Cliente, ver según IT-IN-01 Instructivo Sistema Ping – Módulo Ventas",
+                "responsable": "Asesor de Ventas",
+                "registro": "Sistema Ping"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  // 10. PG-CO-01 Gestión de Clientes
+  {
+    "id": "PG-CO-01",
+    "title": "Gestión de Clientes (Rev 00 - 10/06/2019)",
+    "subAccordions": [
+      {
+        "id": "1",
+        "title": "ALTA DE CLIENTES",
+        "subAccordions": [
+          {
+            "id": "1.1",
+            "title": "CONTADO",
+            "items": [
+              {
+                "id": "1.1.1",
+                "actividad": "En Sistema, ingresa a Ventas y Facturación Definiciones → Carga rápida\nde clientes\nIngresa los datos solicitados en la ficha y al finalizar presiona Generar, el\nSistema emitirá una alerta confirmando la creación del Cliente",
+                "responsable": "Asesor Comercial",
+                "registro": "Sistema"
+              }
+            ]
+          },
+          {
+            "id": "1.2",
+            "title": "CRÉDITO",
+            "items": [
+              {
+                "id": "1.2.1",
+                "actividad": "Si el Cliente solicita la apertura de línea de crédito para insumos o equipos,\nimprime la Solicitud de Crédito del Sistema en Procedimientos → Comercial\n→ Solicitud de Crédito. Completa la Solicitud de Crédito, hace firmar al\nCliente, solicita y adjunta los documentos necesarios para el análisis, según\nTB-CC-01 Documentación requerida para análisis de créditos\nImprime la Autorización y registro de firmas del Sistema en Procedimientos\n→ Comercial → Autorización y registro de firmas. Completa el documento,\nsolicita la copia del C. I. de los autorizados y hace firmar al Cliente\nCompleta el legajo y remite al Jefe de Créditos y Cobranzas",
+                "responsable": "Asesor Comercial",
+                "registro": "Solicitud de crédito / Autorización y registro de firmas"
+              },
+              {
+                "id": "1.2.2",
+                "actividad": "Procede según PG-CC-01 Créditos",
+                "responsable": "Jefe de Créditos y Cobranzas",
+                "registro": "No aplica"
+              },
+              {
+                "id": "1.2.3",
+                "actividad": "Según el reporte del análisis realizado, informa al Cliente del resultado\nSi el crédito fue aprobado, procesa la operación según corresponda:\ninsumos según PG-CO-02 Venta de insumos, y equipos, según PG-CO-03\nVenta de equipos\nSegún la Autorización y registro de firmas, registra en el Sistema los datos\nde los firmantes autorizados, ingresa a Ventas y Facturación Definiciones\n→ Cliente\nPresiona F9 y busca el Cliente, al ubicarlo presiona ENTER y F8\nEn el campo Firmas Autorizadas registra los datos de los firmantes: nombre\ny apellido, y nro de C.I., presiona F10 para guardar",
+                "responsable": "Asesor Comercial",
+                "registro": "Autorización y registro de firmas / Sistema"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "title": "MANTENIMIENTO DE DATOS",
+        "subAccordions": [
+          {
+            "id": "2.1",
+            "title": "DATOS GENERALES",
+            "items": [
+              {
+                "id": "2.1.1",
+                "actividad": "Cuando detecte o el Cliente informe algún cambio sobre sus datos, en\nSistema ingresa a Ventas y Facturación Definiciones → Personas\nPresiona F9 y busca el Cliente, al ubicarlo presiona ENTER y F8\nEn el campo que corresponda, realiza el cambio y presiona F10",
+                "responsable": "Asesor Comercial",
+                "registro": "Sistema"
+              }
+            ]
+          },
+          {
+            "id": "2.2",
+            "title": "ACTUALIZACION DE AUTORIZADOS",
+            "items": [
+              {
+                "id": "2.2.1",
+                "actividad": "Imprime la Autorización y registro de firmas del Sistema en Procedimientos\n→ Comercial → Autorización y registro de firmas. Completa el documento,\nsolicita la copia del C. I. de los autorizados y hace firmar al Cliente\nRegistra en el Sistema los datos de los firmantes autorizados, ingresa a\nVentas y Facturación Definiciones Cliente\nPresiona F9 y busca el Cliente, al ubicarlo presiona ENTER y F8\nEn el campo Firmas Autorizadas registra los datos de los firmantes: nombre\ny apellido, y no. de C.I., presiona F10 para guardar\nRemite el legajo al Jefe de Créditos y Cobranzas",
+                "responsable": "Asesor Comercial",
+                "registro": "Autorización y registro de firmas / Sistema"
+              },
+              {
+                "id": "2.2.2",
+                "actividad": "Archiva los documentos en el legajo del Cliente",
+                "responsable": "Jefe de Créditos y Cobranzas",
+                "registro": "No aplica"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "title": "ASIGNACIÓN DE METAS DE VENTAS A CLIENTES MAYORISTAS",
+        "items": [
+          {
+            "id": "3.1",
+            "actividad": "Asigna metas de ventas para clientes mayoristas en el Sistema, ingresa a\nFuerza de ventas Metas por Clientes\nLas metas son fijadas trimestralmente, si estas son alcanzadas antes del\ncumplimiento del plazo se vuelven a fijar nuevas metas",
+            "responsable": "Gerente Comercial Técnico",
+            "registro": "Sistema"
+          },
+          {
+            "id": "3.2",
+            "actividad": "Realiza el seguimiento a las metas asignadas y procesa las ventas logradas\nsegún corresponda",
+            "responsable": "Asesor Comercial",
+            "registro": "No aplica"
+          },
+          {
+            "id": "3.3",
+            "actividad": "Realiza el seguimiento y finalizado el plazo, emite un informe a la Gerencia\nComercial Técnica, vía correo electrónico, con los montos logrados,\nmencionando las fortalezas y dificultades que se encontraron en el proceso",
+            "responsable": "Jefe Comercial",
+            "registro": "Correo electrónico"
+          }
+        ]
+      }
+    ]
+  }
+];
+    /* FIN DE BLOQUE A REEMPLAZAR */
+
+    // --- NO MODIFICAR EL CÓDIGO DEBAJO DE ESTA LÍNEA ---
+
+    const stepsContainer = document.getElementById('steps-container');
+    const originalCellContent = new Map();
+    const btnScrollTop = document.getElementById('btn-scroll-top');
+    const btnCloseAll = document.getElementById('btn-close-all');
+
+    function createTableFromItems(items) {
+        const table = document.createElement('table');
+        table.className = 'steps-table';
+        const tbody = document.createElement('tbody');
+        const header = `<thead><tr><th>Paso</th><th>Actividad</th><th>Responsable</th><th>Registro</th></tr></thead>`;
+        items.forEach(item => {
+            const row = document.createElement('tr');
+            row.dataset.responsable = item.responsable || '';
+            row.dataset.registro = item.registro || '';
+            const cells = [ { label: 'Paso', content: item.id }, { label: 'Actividad', content: item.actividad }, { label: 'Responsable', content: item.responsable }, { label: 'Registro', content: item.registro } ];
+            cells.forEach(cellData => {
+                const cell = document.createElement('td');
+                cell.dataset.label = cellData.label;
+                if (cellData.label === 'Actividad' && cellData.content) {
+                    const paragraphs = cellData.content.split('\n').filter(p => p.trim() !== '');
+                    cell.innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
+                } else {
+                    cell.textContent = cellData.content || '';
+                }
+                originalCellContent.set(cell, cell.innerHTML);
+                row.appendChild(cell);
+            });
+            tbody.appendChild(row);
+        });
+        table.innerHTML = header;
+        table.appendChild(tbody);
+        return table;
+    }
+
+    function createAccordion(item) {
+        const accordion = document.createElement('div');
+        accordion.className = 'accordion';
+        const header = document.createElement('button');
+        header.className = 'accordion-header';
+        header.innerHTML = `<h3>${item.id} ${item.title}</h3><div class="icon">▾</div>`;
+        const content = document.createElement('div');
+        content.className = 'accordion-content';
+        const innerContent = document.createElement('div');
+        innerContent.className = 'accordion-content-inner';
+        if (item.items) {
+            innerContent.appendChild(createTableFromItems(item.items));
+        } else if (item.subAccordions) {
+            item.subAccordions.forEach(subItem => {
+                innerContent.appendChild(createAccordion(subItem));
+            });
+        }
+        content.appendChild(innerContent);
+        accordion.appendChild(header);
+        accordion.appendChild(content);
+        return accordion;
+    }
+
+    function clearHighlights() {
+        originalCellContent.forEach((originalHtml, cellElement) => {
+            if (cellElement && cellElement.getRootNode().isConnected) {
+                cellElement.innerHTML = originalHtml;
+            }
+        });
+    }
+
+    function highlightMatches(row, searchTerm) {
+        if (!searchTerm) return;
+        const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+        row.querySelectorAll('td').forEach(cell => {
+            const originalHtml = originalCellContent.get(cell);
+            if (originalHtml) {
+                cell.innerHTML = originalHtml.replace(regex, '<mark>$1</mark>');
+            }
+        });
+    }
+
+    function updateAccordionVisibility() {
+        const allAccordions = Array.from(stepsContainer.querySelectorAll('.accordion'));
+        allAccordions.reverse().forEach(accordion => {
+            const hasVisibleRows = accordion.querySelector(".steps-table tr:not([style*='display: none'])");
+            const hasVisibleSubAccordions = accordion.querySelector(".accordion:not([style*='display: none'])");
+            if (hasVisibleRows || hasVisibleSubAccordions) {
+                accordion.style.display = '';
+            } else {
+                accordion.style.display = 'none';
+            }
+        });
+    }
+
+    function applyFilters() {
+        clearHighlights();
+        const responsableValue = document.getElementById('filter-responsable').value;
+        const registroValue = document.getElementById('filter-registro').value;
+        const searchValue = document.getElementById('search-input').value.toLowerCase();
+
+        stepsContainer.querySelectorAll('.steps-table tr').forEach(row => {
+            if (!row.querySelector('th')) { 
+                const responsableMatch = responsableValue === 'todos' || row.dataset.responsable === responsableValue;
+                const registroMatch = registroValue === 'todos' || (row.dataset.registro && row.dataset.registro.includes(registroValue));
+                const textContent = row.textContent.toLowerCase();
+                const searchMatch = !searchValue || textContent.includes(searchValue);
+                if (responsableMatch && registroMatch && searchMatch) {
+                    row.style.display = '';
+                    highlightMatches(row, searchValue);
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+        });
+        updateAccordionVisibility();
+        const hasActiveFilter = searchValue || responsableValue !== 'todos' || registroValue !== 'todos';
+        if (hasActiveFilter) {
+            stepsContainer.querySelectorAll(".accordion").forEach(acc => {
+                if (acc.style.display !== 'none') {
+                    acc.classList.add('active');
+                } else {
+                    acc.classList.remove('active');
+                }
+            });
+        } else {
+             stepsContainer.querySelectorAll('.accordion.active').forEach(acc => acc.classList.remove('active'));
+        }
+        updateCloseAllButtonVisibility();
+    }
+
+    function updateCloseAllButtonVisibility() {
+        const anyActive = stepsContainer.querySelector('.accordion.active');
+        btnCloseAll.style.display = anyActive ? 'flex' : 'none';
+    }
+
+    function setupEventListeners() {
+        stepsContainer.addEventListener('click', (event) => {
+            const header = event.target.closest('.accordion-header');
+            if (header) {
+                header.closest('.accordion').classList.toggle('active');
+                updateCloseAllButtonVisibility();
+            }
+        });
+        document.getElementById('filter-responsable').addEventListener('change', applyFilters);
+        document.getElementById('filter-registro').addEventListener('change', applyFilters);
+        document.getElementById('search-input').addEventListener('input', applyFilters);
+        window.onscroll = () => {
+            btnScrollTop.style.display = (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) ? 'flex' : 'none';
+        };
+        btnScrollTop.onclick = () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        btnCloseAll.onclick = () => {
+            stepsContainer.querySelectorAll('.accordion.active').forEach(acc => acc.classList.remove('active'));
+            updateCloseAllButtonVisibility();
+        };
+    }
+
+    function populateFiltersAndSuggestions() {
+        const responsableSelect = document.getElementById('filter-responsable');
+        const registroSelect = document.getElementById('filter-registro');
+        const suggestionsDatalist = document.getElementById('search-suggestions');
+        const responsables = new Set();
+        const registros = new Set();
+        const searchKeywords = new Set();
+        function traverseData(data) {
+            data.forEach(item => {
+                if (item.items) {
+                    item.items.forEach(detail => {
+                        if (detail.responsable) responsables.add(detail.responsable);
+                        if (detail.registro) detail.registro.split('/').map(r => r.trim()).filter(r => r && r !== 'No aplica').forEach(r => registros.add(r));
+                        const fullText = `${item.title} ${detail.actividad || ''} ${detail.responsable || ''} ${detail.registro || ''}`;
+                        const words = fullText.match(/\b(\w{4,})\b/g);
+                        if (words) {
+                            words.forEach(word => searchKeywords.add(word.toLowerCase()));
+                        }
+                    });
+                }
+                if (item.subAccordions) {
+                    traverseData(item.subAccordions);
+                }
+            });
+        }
+        traverseData(stepsData);
+        Array.from(responsables).sort().forEach(r => responsableSelect.innerHTML += `<option value="${r}">${r}</option>`);
+        Array.from(registros).sort().forEach(r => registroSelect.innerHTML += `<option value="${r}">${r}</option>`);
+        Array.from(searchKeywords).sort().forEach(k => suggestionsDatalist.innerHTML += `<option value="${k}"></option>`);
+    }
+
+    // Inicialización
+    stepsData.forEach(item => {
+        stepsContainer.appendChild(createAccordion(item));
+    });
+    populateFiltersAndSuggestions();
+    setupEventListeners();
+});
+    </script>
+</body>
+</html>
